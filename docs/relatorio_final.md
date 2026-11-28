@@ -39,6 +39,15 @@ do Real em imagens digitais, informando o somatório dos valores.
 
 ## 5. PipeLine final
 
+flowchart TD
+    A[Imagem de entrada]
+    --> B[Segmentação inicial - Otsu + GrabCut]
+    --> C[Estimativa de raio e separação com Watershed]
+    --> D[Revisão com Hough e filtragem]
+    --> E[Recorte e padronização - 128x128]
+    --> F[Classificação]
+    --> G[Somatório e saída]
+
 1. **Segmentação inicial (Otsu + GrabCut)**<br>
 - **Finalidade:** Separar as moedas do fundo, gerando uma máscara binária limpa.<br>
 - **Técnica:** Após suavizar com `cv2.medianBlur`, aplica a limiarização de Otsu (`cv2.threshold` com `cv2.THRESH_OTSU`) tanto em escala de cinza (`cv2.cvtColor` BGR→GRAY) quanto no canal de saturação (HSV), corrigindo bordas claras, aplicando operações morfológicas (`MORPH_CLOSE` e `MORPH_OPEN`) e preenchendo buracos. As duas máscaras são unidas com `cv2.bitwise_or` e refinadas com `cv2.grabCut` em resolução reduzida (até `600px`); se a área passar de `25%` da imagem, o GrabCut é refeito usando apenas a máscara de cinza.<br>
