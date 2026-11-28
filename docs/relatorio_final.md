@@ -39,6 +39,7 @@ do Real em imagens digitais, informando o somatório dos valores.
 
 ## 5. PipeLine final
 
+```mermaid
 flowchart TD
     A[Imagem de entrada]
     --> B[Segmentação inicial - Otsu + GrabCut]
@@ -47,6 +48,9 @@ flowchart TD
     --> E[Recorte e padronização - 128x128]
     --> F[Classificação]
     --> G[Somatório e saída]
+
+
+```
 
 1. **Segmentação inicial (Otsu + GrabCut)**<br>
 - **Finalidade:** Separar as moedas do fundo, gerando uma máscara binária limpa.<br>
