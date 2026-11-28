@@ -46,7 +46,7 @@
 
 ## Estágio Atual
 
-**Estágio Atual:** M3: Foi implementada uma versão aprimorada da segmentação por limiarização e operações morfológicas, além de um modelo de rede neural treinado para realizar a identificação e classificação das moedas e o cálculo do valor total. Os resultados demonstraram uma melhora significativa na precisão da segmentação em comparação com a etapa anterior. Entretanto, o processo de classificação ainda apresenta algumas limitações, principalmente na identificação de determinadas moedas, indicando a necessidade de novos ajustes e aprimoramentos no modelo.
+**Estágio Atual:** M3: Foi implementada uma versão aprimorada da segmentação por limiarização e operações morfológicas, além de um modelo de rede neural treinado para realizar a identificação e classificação das moedas e o cálculo do valor total. A segmentação teve uma melhoria significativa comparado à etapa anterior. Entretanto, o processo de classificação ainda apresenta algumas limitações, principalmente na identificação de determinadas moedas, indicando a necessidade de novos ajustes e aprimoramentos no modelo.
 
 ---
 
