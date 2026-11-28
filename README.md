@@ -81,30 +81,18 @@ Na raiz do repositório, instale as dependências:
 python -m pip install -r requirements.txt
 ```
 
-Exemplo de segmentação; a máscara será salva em `images/results/exemplo.png`:
+Exemplo de execução do código; o resultado será salvo em: `images/results/`:
 
 ```bash
-python src/main.py --entrada images/input/diversas_fundoTexturizado.jpg --saida images/results/exemplo.png --abertura 2 --fechamento 2
-```
-
-Exemplo de detecção de círculos; a imagem marcada será salva no caminho indicado:
-
-```bash
-python src/identifica.py --entrada images/input/diversas_fundoTexturizado.jpg --saida images/results/diversas_fundoTexturizado_identificacao.png
+python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.70
 ```
 
 ## Instruções dos experimentos realizados
 
-- **Testes de segmentação com o uso da morfologia, para geração de máscaras binárias**
+- **Testes de Identificação, Classificação e Contagem das moedas**
 
 ``` Bash
-python src/main.py --entrada images/input/<imagem>.jpg --saida images/results/<saida>.png --abertura <int> --fechamento <int>
-```
-
-- **Testes de identificação das moedas**
-
-``` Bash
-python src/identifica.py --entrada <input-relative-path> --saida <output-relative-path>
+python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.70
 ```
 
 ## Vídeos de apresentação
@@ -116,3 +104,4 @@ python src/identifica.py --entrada <input-relative-path> --saida <output-relativ
 - Relatório da M2, disponível em `/docs/relatorio_m2.md`
 - Documentação detalhada dos parâmetros utilizados nos experimentos, disponível em `/docs/teste_parametros.md`
 - Referências manuais das imagens de input em `/images/input/README.md`
+- Relatório final do projeto, disponível em `/docs/relatorio_final.md`
