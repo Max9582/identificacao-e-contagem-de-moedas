@@ -30,10 +30,10 @@
 ## Conjunto de Imagens
 
 ### 1. Imagens para Treinamento
-* **Origem:** [Brazilian Coins - Kaggle](https://www.kaggle.com/datasets/lgmoneda/br-coins/data)
-* **Licença:** *CC BY-NC-SA 4.0*.
-* **Quantidade:** 28.2 mil imagens no formato *.jpg*.
-* **Características:** Contém fotos de moedas do Real, divididas em imagens de moedas únicas e múltiplas moedas, com iluminações diferentes no ambiente, com fundo branco, com e sem o [COCO format](https://cocodataset.org/#home).
+* **Origem:** [meus_recortes.zip](images/meus_recortes.zip)
+* **Licença:** *São imagens autorais*.
+* **Quantidade:** 981 imagens em formato `.jpg`.
+* **Características:** Contém recortes de imagens destacando moedas do real, separadas pelos seus valores.
 
 ### 2. Imagens para Teste
 * **Origem:** Fotos autorais capturadas pelos integrantes do grupo, disponíveis na pasta `/images/input`.
@@ -46,7 +46,7 @@
 
 ## Estágio Atual
 
-**Estágio Atual:** M2: há um protótipo de segmentação por limiarização e morfologia, além de uma baseline de detecção de círculos. A avaliação da segmentação ainda é preliminar: as máscaras de referência cobrem quatro das dez imagens e o IoU médio ainda não atingiu a meta definida. Na M3, vamos completar as máscaras e aprimorar e reavaliar o método. A classificação das moedas e o cálculo automático do valor total também serám realizados na M3.
+**Estágio Atual:** M3: Foi implementada uma versão aprimorada da segmentação por limiarização e operações morfológicas, além de um modelo de rede neural treinado para realizar a identificação e classificação das moedas e o cálculo do valor total. Os resultados demonstraram uma melhora significativa na precisão da segmentação em comparação com a etapa anterior. Entretanto, o processo de classificação ainda apresenta algumas limitações, principalmente na identificação de determinadas moedas, indicando a necessidade de novos ajustes e aprimoramentos no modelo.
 
 ---
 
@@ -79,6 +79,9 @@ Na raiz do repositório, instale as dependências:
 
 ```bash
 python -m pip install -r requirements.txt
+pip install tensorflow
+pip install numpy
+python -m pip install -U scikit-image
 ```
 
 Exemplo de execução do código; o resultado será salvo em: `images/results/`:
