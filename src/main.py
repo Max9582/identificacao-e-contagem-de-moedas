@@ -1,44 +1,68 @@
 import argparse
+import sys
+from pathlib import Path
 import cv2
-import numpy as np
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--entrada", required=True)
-parser.add_argument("--saida", required=True)
-parser.add_argument("--abertura", type=int, default=2)
-parser.add_argument("--fechamento", type=int, default=2)
-args = parser.parse_args()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import moedas
 
-imagem = cv2.imread(args.entrada)
-if imagem is None:
-    raise FileNotFoundError(f"Erro ao abrir imagem em: {args.entrada} !!!")
+EXTENSOES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 
-cinza = cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY)
-cinza_blur = cv2.medianBlur(cinza, 7) 
+def processar_imagem(caminho, pasta_saida, tamanho_recorte):
+    imagem = cv2.imread(str(caminho))
+    if imagem is None:
+        print(f"Erro: nao foi possivel abrir {caminho}")
+        return
 
-_, mascara = cv2.threshold(cinza_blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    detectadas, mascara, _ = moedas.detectar_moedas(imagem, tamanho_recorte=tamanho_recorte)
+    detectadas = moedas.aplicar_classificacao(detectadas)
+    total, incertas = moedas.somar_parcial(detectadas)
 
-pixels_borda = np.concatenate([
-    mascara[0, :], mascara[-1, :], mascara[:, 0], mascara[:, -1]
-])
-if np.mean(pixels_borda) > 127:
-    mascara = cv2.bitwise_not(mascara)
+    destino = moedas.salvar_saidas(pasta_saida, caminho.stem, imagem, mascara, detectadas)
 
-kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
-mascara = cv2.morphologyEx(mascara, cv2.MORPH_CLOSE, kernel, iterations=args.fechamento)
-mascara = cv2.morphologyEx(mascara, cv2.MORPH_OPEN, kernel, iterations=args.abertura)
-mascara_com_borda = cv2.copyMakeBorder(mascara, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    print(f"{caminho.name}: {len(detectadas)} moeda(s)")
+    for m in detectadas:
+        conf = "-" if m["confianca"] is None else f"{m['confianca']:.2f}"
+        print(f"  moeda {m['id']:02d}: rotulo={m['rotulo']} conf={conf} valor={m['valor']}")
+    if incertas == len(detectadas):
+        print("  Valor total: indisponivel (sem modelo ou todas abaixo do limiar)")
+    else:
+        aviso = f" (parcial: {incertas} moeda(s) incerta(s), revisar)" if incertas else ""
+        print(f"  Valor total: R$ {total:.2f}{aviso}")
+    print(f"  Saidas salvas em: {destino}")
 
-altura_b, largura_b = mascara_com_borda.shape
-mascara_flood = np.zeros((altura_b + 2, largura_b + 2), np.uint8)
-cv2.floodFill(mascara_com_borda, mascara_flood, (0, 0), 255)
+def listar_imagens(pasta):
+    imagens = []
+    for arquivo in sorted(pasta.iterdir()):
+        if arquivo.is_file() and arquivo.suffix.lower() in EXTENSOES:
+            imagens.append(arquivo)
+    return imagens
 
-mascara_auxiliar = mascara_com_borda[1:-1, 1:-1]
+def main():
+    parser = argparse.ArgumentParser(description="Detecta moedas e gera recortes para a CNN.")
+    grupo = parser.add_mutually_exclusive_group(required=True)
+    grupo.add_argument("--entrada", type=Path, help="Caminho de uma imagem.")
+    grupo.add_argument("--lote", type=Path, help="Pasta com varias imagens.")
+    parser.add_argument("--saida", type=Path, default=Path("out"), help="Pasta de saida (padrao: out).")
+    parser.add_argument("--modelo", type=Path, default=None, help="Pasta com modelo.keras e classes.json.")
+    parser.add_argument("--limiar", type=float, default=0.80, help="Confianca minima para aceitar o rotulo.")
+    parser.add_argument("--tamanho-recorte", type=int, default=moedas.TAMANHO_RECORTE,
+                        help="Tamanho do recorte quadrado (padrao: 128).")
+    args = parser.parse_args()
 
-buracos = cv2.bitwise_not(mascara_auxiliar)
-mascara = cv2.bitwise_or(mascara, buracos)
+    args.saida.mkdir(parents=True, exist_ok=True)
+    if args.modelo is not None:
+        moedas.carregar_classificador(args.modelo, args.limiar)
 
-if not cv2.imwrite(args.saida, mascara):
-    raise OSError(f"Erro ao salvar imagem em: {args.saida} !!!")
+    if args.entrada is not None:
+        processar_imagem(args.entrada, args.saida, args.tamanho_recorte)
+    else:
+        imagens = listar_imagens(args.lote)
+        if not imagens:
+            print(f"Nenhuma imagem encontrada em {args.lote}")
+            return
+        for caminho in imagens:
+            processar_imagem(caminho, args.saida, args.tamanho_recorte)
 
-print(f"Imagem salva: {args.saida}")
+if __name__ == "__main__":
+    main()
