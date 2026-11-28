@@ -57,39 +57,40 @@ flowchart TD
 - **Técnica:** Após suavizar com `cv2.medianBlur`, aplica a limiarização de Otsu (`cv2.threshold` com `cv2.THRESH_OTSU`) tanto em escala de cinza (`cv2.cvtColor` BGR→GRAY) quanto no canal de saturação (HSV), corrigindo bordas claras, aplicando operações morfológicas (`MORPH_CLOSE` e `MORPH_OPEN`) e preenchendo buracos. As duas máscaras são unidas com `cv2.bitwise_or` e refinadas com `cv2.grabCut` em resolução reduzida (até `600px`); se a área passar de `25%` da imagem, o GrabCut é refeito usando apenas a máscara de cinza.<br>
 - **Recebe:** Imagem original colorida (BGR).<br>
 - **Produz:** Máscara binária das regiões candidatas a moedas.<br>
-- **Principal dúvida:** Ajustar os parâmetros de morfologia e o limite de vazamento para diferentes iluminações e fundos.<br>
 
 2. **Estimativa de raio e separação com Watershed**<br>
 - **Finalidade:** Estimar o raio típico das moedas e separar as que estiverem encostadas.<br>
 - **Técnica:** Calcula a transformada de distância (`cv2.distanceTransform` com `DIST_L2`) e estima a mediana do raio em componentes conexos mais redondos. Em seguida, usa os núcleos centrais com distância a partir de `0.50 * raio` como marcadores iniciais e aplica `skimage.segmentation.watershed` sobre `-dist` para separar cada moeda.<br>
 - **Recebe:** Máscara binária da segmentação inicial.<br>
 - **Produz:** Mapa de marcadores com as regiões separadas.<br>
-- **Principal dúvida:** Lidar com moedas muito encostadas ou sobrepostas onde um único núcleo central abrange mais de uma moeda.<br>
 
 3. **Revisão com Hough e filtragem**<br>
 - **Finalidade:** Corrigir regiões irregulares ou encostadas e descartar falsos positivos.<br>
 - **Técnica:** Busca círculos com `cv2.HoughCircles` dentro da máscara do Watershed e remove sobreposições. Regiões com circularidade abaixo de `0.75` são descartadas se não tiverem centros de Hough, mantidas se tiverem um centro, ou divididas pelo centro mais próximo se tiverem dois ou mais. Depois, filtra por área relativa à área esperada ($\pi \cdot r^2$) e circularidade mínima (`0.50`), ordenando as moedas por linha e coluna.<br>
 - **Recebe:** Mapa de marcadores do Watershed e imagem em escala de cinza.<br>
 - **Produz:** Lista das moedas válidas (posição, raio estimado e máscara individual) e máscara final.<br>
-- **Principal dúvida:** Ajustar os parâmetros do `HoughCircles` e os limites de área e circularidade sem perder moedas válidas nem aceitar ruídos.<br>
 
 4. **Recorte e padronização (`128x128`)**<br>
 - **Finalidade:** Isolar cada moeda com fundo preto e padronizar o tamanho para a rede neural.<br>
 - **Técnica:** Cria uma janela quadrada centrada na moeda (`2 * r * 1.15`), zera os pixels fora da máscara da moeda e de um círculo de raio `1.05 * r` para deixar o fundo preto e redimensiona para `128x128` (`cv2.resize` com `INTER_AREA`), convertendo de BGR para RGB e `float32` na etapa de classificação.<br>
 - **Recebe:** Imagem original, máscara final e dados de posição e raio das moedas.<br>
 - **Produz:** Recortes `128x128` prontos para o modelo.<br>
-- **Principal dúvida:** O quanto o fundo preto e o redimensionamento para `128x128` interferem na acurácia da CNN.<br>
 
 5. **Classificação**<br>
 - **Finalidade:** Identificar o valor nominal de cada moeda a partir da face da coroa.<br>
 - **Técnica:** Rede Neural Convolucional (Keras) carregada uma única vez pelo `Classificador` (`modelo.keras` e `classes.json`), que infere a classe em lote e aceita apenas predições acima do limiar de confiança (`0.80`), convertendo o rótulo em valor monetário por `VALOR_POR_ROTULO`.<br>
 - **Recebe:** Recortes `128x128` das moedas.<br>
 - **Produz:** Rótulo, confiança e valor de cada moeda.<br>
-- **Principal dúvida:** Definir os detalhes do treinamento e da arquitetura do modelo, além da resistência a rotações e reflexos.<br>
 
 6. **Somatório e saída**<br>
 - **Finalidade:** Calcular o valor total e salvar a imagem anotada, a máscara e os recortes.<br>
 - **Técnica:** Soma os valores das moedas identificadas via `somar_parcial` (indicando quando há moedas incertas abaixo do limiar) e salva `mascara.png`, `anotada.png` e os recortes individuais.<br>
 - **Recebe:** Lista de moedas classificadas, imagem original e máscara final.<br>
 - **Produz:** Valor total em reais (R$), imagem anotada e arquivos salvos.<br>
-- **Principal dúvida:** Calibrar o limiar de confiança para equilibrar entre rejeitar moedas duvidosas e evitar somas parciais.<br>
+
+
+## 6. Justificativa das decisões e parâmetros
+
+- **Pré-processamento e segmentação (`Otsu` + `GrabCut`):** O filtro de mediana e o kernel elíptico (`K = 7`) limpam ruídos do fundo e os desenhos internos sem deformar a borda redonda das moedas. O limiar de Otsu roda tanto em tons de cinza (melhor para moedas prateadas) quanto no canal de saturação HSV (melhor para moedas douradas ou de cobre), juntando as duas máscaras com `bitwise_or`. Depois, o `GrabCut` melhora o contorno numa imagem reduzida (`600 px` e `5` iterações) para não deixar o código lento. Se a máscara ocupar mais de `25%` da foto (`FRACAO_VAZAMENTO`), o sistema entende que o fundo texturizado vazou e passa a usar só a máscara em tons de cinza.
+- **Separação e filtragem (`Watershed` + `Hough`):** O tamanho médio das moedas é calculado pela mediana da transformada de distância apenas nas regiões que já ficaram redondas (`circularidade >= 0.70`), evitando erros causados por moedas de tamanhos diferentes. No `Watershed`, marcar só o miolo das moedas (`0.50 * raio`, via `FRACAO_SEMENTE`) ajuda a separar moedas encostadas sem partir uma moeda ao meio. Depois, regiões tortas (`circularidade < 0.75`) são checadas com `HoughCircles` (ajustado ao raio estimado): se não houver círculo dentro, a região é descartada como ruído; se houver dois ou mais centros, ela é dividida pelo centro mais perto. Por fim, ficam apenas regiões com circularidade de pelo menos `0.50` e área entre `0.35` e `2.6` vezes a área esperada, faixa que cobre da moeda de 1 centavo até a de R$ 1,00.
+- **Recorte e classificação (`MobileNetV2`):** Cada moeda ganha um recorte quadrado `128x128` com fundo preto (`raio * 1.05`) para que pedaços de moedas vizinhas não confundam a rede. Escolhemos a `MobileNetV2` (pesos ImageNet) congelada por ser leve e funcionar bem mesmo com poucas imagens de treino, usando `Dropout(0.3)` e aumento de dados (giro de $360^\circ$, zoom, brilho e contraste) para a rede reconhecer moedas viradas ou com luz diferente. Na hora de classificar, exigir confiança mínima de `0.80` evita somar valores errados quando a rede estiver em dúvida[span_0](start_span)[span_0](end_span).
