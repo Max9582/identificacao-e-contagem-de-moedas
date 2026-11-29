@@ -105,3 +105,23 @@ flowchart TD
 | **M1 (Proposta)** | Definição do problema, coleta das 10 fotos de teste e desenho do pipeline inicial (Otsu, Hough e CNN). |
 | **M2 (Protótipo)** | Implementação da segmentação (Otsu + morfologia, com IoU médio de `0,8172` em 4 fotos) e detecção básica com `HoughCircles` fixo (erro médio de `8,1` moedas/foto, sem separar moedas encostadas nem classificar). |
 | **M3 (Final)** | Segmentação combinada (`Otsu` cinza/HSV + `GrabCut`), separação de moedas encostadas (`Watershed` + `Hough` adaptativo), recorte `128x128` com fundo preto, classificação com `MobileNetV2` e soma automática do valor. |
+
+
+## 8. Métricas e comparação
+
+**Dados de teste:** 10 fotos autorais, com 77 moedas e R$ 22,71 no total. Elas não foram usadas no treino.
+
+**Detecção:** a segmentação encontrou as 77 moedas, sem nenhum falso positivo.
+
+**Baseline e comparação controlada:** mantivemos a mesma segmentação, a mesma arquitetura (MobileNetV2 congelada, entrada 128x128) e o mesmo limiar (0,80), e mudamos só os dados de treino.
+
+| Modelo | Dados de treino | Moedas aceitas | Soma (gabarito R$ 22,71) |
+|---|---|---|---|
+| 1 (baseline) | Kaggle br-coins (cerca de 3.000 imagens) | 21/77 (27%) | R$ 6,70 |
+| 2 | Kaggle "Durval" (612) + recortes próprios | 31/77 (40%) | R$ 11,60 |
+| 3 | Poucos recortes próprios | 15/77 (19%) | R$ 3,90 |
+| 4 (final) | Recortes próprios | 36/77 (47%) | R$ 14,45 |
+
+Com limiar 0,70, o modelo 4 aceita 49 de 77 moedas (64%) e soma R$ 19,35. Sem limiar, 3 das 10 fotos batem o total exato.
+
+**Conclusão:** imagens parecidas com as do teste ajudaram mais do que um volume grande de imagens de outra fonte. O modelo ainda não reconhece a moeda de 5 centavos, que ele confunde com as de 10 e 25, e quase nunca acerta a de 1 centavo, por falta de exemplos.
