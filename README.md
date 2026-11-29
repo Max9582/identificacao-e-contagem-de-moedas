@@ -32,7 +32,7 @@
 ### 1. Imagens para Treinamento
 * **Origem:** [meus_recortes.zip](images/meus_recortes.zip)
 * **Licença:** *São imagens autorais*.
-* **Quantidade:** 981 imagens em formato `.jpg`.
+* **Quantidade:** 975 imagens em formato `.jpg`.
 * **Características:** Contém recortes de imagens destacando moedas do real, separadas pelos seus valores.
 
 ### 2. Imagens para Teste
@@ -46,7 +46,7 @@
 
 ## Estágio Atual
 
-**Estágio Atual:** M3: Foi implementada uma versão aprimorada da segmentação por limiarização e operações morfológicas, além de um modelo de rede neural treinado para realizar a identificação e classificação das moedas e o cálculo do valor total. A segmentação teve uma melhoria significativa comparado à etapa anterior. Entretanto, o processo de classificação ainda apresenta algumas limitações, principalmente na identificação de determinadas moedas, indicando a necessidade de novos ajustes e aprimoramentos no modelo.
+**Estágio Atual:** M3: Foi implementada uma versão aprimorada da segmentação por limiarização e operações morfológicas, além de um modelo de rede neural treinado para realizar a classificação das moedas e o cálculo do valor total. A segmentação teve uma melhoria significativa comparado à etapa anterior. Entretanto, o processo de classificação ainda apresenta algumas limitações, principalmente na identificação de determinadas moedas, indicando a necessidade de novos ajustes e aprimoramentos no modelo.
 
 ---
 
@@ -87,7 +87,7 @@ python -m pip install -U scikit-image
 Exemplo de execução do código; o resultado será salvo em: `images/results/`:
 
 ```bash
-python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.70
+python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.80
 ```
 
 ## Instruções dos experimentos realizados
@@ -95,7 +95,7 @@ python src/main.py --lote images/input --saida images/results --modelo modelo_mo
 - **Testes de Identificação, Classificação e Contagem das moedas**
 
 ``` Bash
-python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.70
+python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.80
 ```
 
 ## Vídeos de apresentação
