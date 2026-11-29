@@ -125,3 +125,39 @@ flowchart TD
 Com limiar 0,70, o modelo 4 aceita 49 de 77 moedas (64%) e soma R$ 19,35. Sem limiar, 3 das 10 fotos batem o total exato.
 
 **Conclusão:** imagens parecidas com as do teste ajudaram mais do que um volume grande de imagens de outra fonte. O modelo ainda não reconhece a moeda de 5 centavos, que ele confunde com as de 10 e 25, e quase nunca acerta a de 1 centavo, por falta de exemplos.
+
+## 9. Dados e reprodutibilidade
+
+O treino usou 975 recortes 128x128 tirados das nossas fotos (`images/meus_recortes.zip`): 211 de 10 centavos, 209 de 1 real, 204 de 25, 190 de 5, 134 de 50 e 27 de 1 centavo. A divisão foi 80% para treino e 20% para validação. As 10 fotos de teste, com 77 moedas, ficaram fora do treino e foram usadas uma vez só. O treino rodou no Google Colab, com MobileNetV2 congelada, 25 épocas e seed fixa.
+
+Para rodar:
+```
+pip install -r requirements.txt
+python src/main.py --lote images/input --saida images/results --modelo modelo_moedas --limiar 0.70
+```
+
+## 10. Exemplos de acerto e erro
+
+- **Acertos:** nas fotos `porCima` (R$ 2,05), `bemPerto` (R$ 1,95) e `real_papel` (R$ 1,00), o sistema bate o total exato. A moeda de 1 real sai certa com confiança alta.
+- **Erros:** a moeda de 5 centavos nunca é reconhecida e sai como 10 ou 25. Nas fotos com fundo texturizado, por isso, o total passa do certo (cerca de R$ 6,00 contra R$ 4,32). A de 1 centavo foi prevista uma vez só, com confiança 0,51.
+- **Causa provável:** poucas imagens dessas moedas e muita semelhança de cor entre elas.
+
+## 11. Verificações
+
+Rodamos o pipeline nas 10 fotos e conferimos se a quantidade de moedas detectadas batia com a real (77 de 77) e se a soma batia com o total anotado de cada foto. As saídas (`anotada.png`, `mascara.png` e os recortes) estão em `images/results`.
+
+## 12. Limitações e próximos passos
+
+O modelo não reconhece 5 centavos e tem poucos exemplos de 1 centavo. Também falta um gabarito por moeda para calcular a matriz de confusão. Os próximos passos são fotografar mais moedas de 5 e de 1 centavo, rotular moeda por moeda e testar o ajuste fino da rede.
+
+## Contribuições
+
+- **Gabriel:** Código, treinamento do modelo, imagens de teste e treinamento, documentação
+- **Diego:** Código e documentação
+- **Seiki:** Código e documentação
+
+## Declaração de uso de IA
+
+| Ferramenta | Para quê | O que foi alterado | Como verificamos |
+|---|---|---|---|
+| Claude | Ajuda a separar as imagens tiradas para treinamento por tipo de moeda | imagens de treinamento | Verificando de forma geral as imagens em cada pasta |
