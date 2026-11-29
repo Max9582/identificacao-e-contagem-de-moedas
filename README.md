@@ -56,12 +56,14 @@
 identificacao-e-contagem-de-moedas/
 ├── README.md               # Este arquivo
 ├── docs/
+│   ├── relatorio_final.md  # Relatório final M3
 │   ├── relatorio_m2.md     # Relatório da M2
 │   └── proposta.md         # Documento detalhado da proposta M1
 ├── images/
 │   ├── input/              # Imagens de input
 │   ├── results/            # Imagens de output
 │   └── segmentacaoManual/  # Máscaras de referência
+├── modelo_moedas/
 ├── src/                    # Implementação do código em Python
 ├── requirements.txt        # Dependências do protótipo
 ├── LICENSE                 # GNU General Public License v3.0
@@ -70,8 +72,7 @@ identificacao-e-contagem-de-moedas/
 
 ## Tecnologias
 * **Linguagem:** Python
-* **Protótipo atual:** OpenCV para segmentação e detecção de círculos.
-* **Planejado:** TensorFlow para classificação das moedas na M3.
+* **Protótipo atual:** OpenCV para segmentação e detecção de círculos, e TensorFlow e Keras para classificação das moedas na M3.
 
 ## Instalação e execução
 
