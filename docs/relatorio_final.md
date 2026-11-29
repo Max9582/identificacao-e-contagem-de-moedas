@@ -94,4 +94,14 @@ flowchart TD
 - **Pré-processamento e segmentação (`Otsu` + `GrabCut`):** O filtro de mediana e o kernel elíptico (`K = 7`) limpam ruídos do fundo e os desenhos internos sem deformar a borda redonda das moedas. O limiar de Otsu roda tanto em tons de cinza (melhor para moedas prateadas) quanto no canal de saturação HSV (melhor para moedas douradas ou de cobre), juntando as duas máscaras com `bitwise_or`. Depois, o `GrabCut` melhora o contorno numa imagem reduzida (`600 px` e `5` iterações) para não deixar o código lento. Se a máscara ocupar mais de `25%` da foto (`FRACAO_VAZAMENTO`), o sistema entende que o fundo texturizado vazou e passa a usar só a máscara em tons de cinza.
 - **Separação e filtragem (`Watershed` + `Hough`):** O tamanho médio das moedas é calculado pela mediana da transformada de distância apenas nas regiões que já ficaram redondas (`circularidade >= 0.70`), evitando erros causados por moedas de tamanhos diferentes. No `Watershed`, marcar só o miolo das moedas (`0.50 * raio`, via `FRACAO_SEMENTE`) ajuda a separar moedas encostadas sem partir uma moeda ao meio. Depois, regiões tortas (`circularidade < 0.75`) são checadas com `HoughCircles` (ajustado ao raio estimado): se não houver círculo dentro, a região é descartada como ruído; se houver dois ou mais centros, ela é dividida pelo centro mais perto. Por fim, ficam apenas regiões com circularidade de pelo menos `0.50` e área entre `0.35` e `2.6` vezes a área esperada, faixa que cobre da moeda de 1 centavo até a de R$ 1,00.
 - **Recorte e classificação (`MobileNetV2`):** Cada moeda ganha um recorte quadrado `128x128` com fundo preto (`raio * 1.05`) para que pedaços de moedas vizinhas não confundam a rede. Escolhemos a `MobileNetV2` (pesos ImageNet) congelada por ser leve e funcionar bem mesmo com poucas imagens de treino, usando `Dropout(0.3)` e aumento de dados (giro de $360^\circ$, zoom, brilho e contraste) para a rede reconhecer moedas viradas ou com luz diferente. Na hora de classificar, exigir confiança mínima de `0.80` evita somar valores errados quando a rede estiver em dúvida.
-  
+
+
+## 7. Evolução M1 → M2 → M3 e resposta aos feedbacks
+
+### Evolução do projeto
+
+| Etapa | O que foi feito |
+|---|---|
+| **M1 (Proposta)** | Definição do problema, coleta das 10 fotos de teste e desenho do pipeline inicial (Otsu, Hough e CNN). |
+| **M2 (Protótipo)** | Implementação da segmentação (Otsu + morfologia, com IoU médio de `0,8172` em 4 fotos) e detecção básica com `HoughCircles` fixo (erro médio de `8,1` moedas/foto, sem separar moedas encostadas nem classificar). |
+| **M3 (Final)** | Segmentação combinada (`Otsu` cinza/HSV + `GrabCut`), separação de moedas encostadas (`Watershed` + `Hough` adaptativo), recorte `128x128` com fundo preto, classificação com `MobileNetV2` e soma automática do valor. |
