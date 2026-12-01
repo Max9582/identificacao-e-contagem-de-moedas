@@ -102,6 +102,7 @@ python src/main.py --lote images/input --saida images/results --modelo modelo_mo
 ## Vídeos de apresentação
 * M1: <https://youtu.be/GODjVWywVVA>
 * M2: <https://youtu.be/zBfGYe14Wcs>
+* M3: <https://youtu.be/yr-aW36x1as>
 
 ## Documentação adicional 
 - Proposta do Projeto, disponível na pasta `/docs`
